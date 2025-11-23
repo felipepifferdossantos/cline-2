@@ -1,0 +1,29 @@
+{
+  "name": "puter-agent",
+  "displayName": "Puter-Agent",
+  "description": "Agentic AI using Puter.js in VS Code",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.84.0"
+  },
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "PuterAgent.openPanel",
+        "title": "Open Puter Agent"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.84.0",
+    "@types/node": "^20.0.0",
+    "typescript": "^5.4.5"
+  }
+}
