@@ -29,6 +29,7 @@ import { NousResearchHandler } from "./providers/nousresearch"
 import { OcaHandler } from "./providers/oca"
 import { OllamaHandler } from "./providers/ollama"
 import { OpenAiHandler } from "./providers/openai"
+import { PuterHandler } from "./providers/puter"
 import { OpenAiNativeHandler } from "./providers/openai-native"
 import { OpenRouterHandler } from "./providers/openrouter"
 import { QwenHandler } from "./providers/qwen"
@@ -141,6 +142,13 @@ function createHandlerForProvider(
 				openAiModelId: mode === "plan" ? options.planModeOpenAiModelId : options.actModeOpenAiModelId,
 				openAiModelInfo: mode === "plan" ? options.planModeOpenAiModelInfo : options.actModeOpenAiModelInfo,
 				reasoningEffort: mode === "plan" ? options.planModeReasoningEffort : options.actModeReasoningEffort,
+			})
+		case "puter":
+			return new PuterHandler({
+				onRetryAttempt: options.onRetryAttempt,
+				puterApiKey: options.puterApiKey,
+				apiModelId: mode === "plan" ? options.planModePuterModelId : options.actModePuterModelId,
+				puterModelInfo: mode === "plan" ? options.planModePuterModelInfo : options.actModePuterModelInfo,
 			})
 		case "ollama":
 			return new OllamaHandler({

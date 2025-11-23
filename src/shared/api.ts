@@ -41,6 +41,7 @@ export type ApiProvider =
 	| "minimax"
 	| "hicap"
 	| "nousResearch"
+	| "puter"
 
 export interface ApiHandlerSecrets {
 	apiKey?: string // anthropic
@@ -85,6 +86,7 @@ export interface ApiHandlerSecrets {
 	minimaxApiKey?: string
 	hicapApiKey?: string
 	nousResearchApiKey?: string
+	puterApiKey?: string
 }
 
 export interface ApiHandlerOptions {
@@ -175,6 +177,8 @@ export interface ApiHandlerOptions {
 	planModeHicapModelId?: string
 	planModeHicapModelInfo?: ModelInfo
 	planModeNousResearchModelId?: string
+	planModePuterModelId?: string
+	planModePuterModelInfo?: ModelInfo
 	// Act mode configurations
 
 	// Act mode configurations
@@ -215,6 +219,8 @@ export interface ApiHandlerOptions {
 	actModeHicapModelId?: string
 	actModeHicapModelInfo?: ModelInfo
 	actModeNousResearchModelId?: string
+	actModePuterModelId?: string
+	actModePuterModelInfo?: ModelInfo
 }
 
 export type ApiConfiguration = ApiHandlerOptions &
@@ -1178,6 +1184,73 @@ export const vertexModels = {
 		outputPrice: 0,
 	},
 } as const satisfies Record<string, ModelInfo>
+
+export const IMG_MODELS = [
+  {
+    group: "GPT Image Models",
+    models: [
+      "gpt-image-1", "gpt-image-1-mini", "dall-e-3", "dall-e-2",
+      "openai/gpt-5-image", "openai/gpt-5-image-mini",
+    ],
+  },
+  {
+    group: "Nano Banana (Gemini) Models",
+    models: [
+      "google/gemini-2.5-flash-image-preview", // Este é o modelo multimodal
+    ],
+  },
+  {
+    group: "Stable Diffusion Models",
+    models: [
+      "stabilityai/stable-diffusion-3-medium", "stabilityai/stable-diffusion-xl-base-1.0",
+    ],
+  },
+  {
+    group: "FLUX AI Models",
+    models: [
+      "black-forest-labs/FLUX.1-schnell", "black-forest-labs/FLUX.1.1-pro",
+      "black-forest-labs/FLUX.1-Canny-pro", "black-forest-labs/FLUX.1-dev",
+      "black-forest-labs/FLUX.1-dev-lora", "black-forest-labs/FLUX.1-kontext-dev",
+      "black-forest-labs/FLUX.1-kontext-max", "black-forest-labs/FLUX.1-kontext-pro",
+      "black-forest-labs/FLUX.1-krea-dev", "black-forest-labs/FLUX.1-pro",
+      "black-forest-labs/FLUX.1-schnell-Free",
+    ],
+  },
+  {
+    group: "ByteDance Seedream Models",
+    models: [
+      "ByteDance-Seed/Seedream-4.0", "ByteDance-Seed/Seedream-3.0",
+    ],
+  },
+];
+
+export const VIDEO_MODELS = [
+  {
+    group: "ByteDance Seedance Models",
+    models: [
+      "ByteDance/Seedance-1.0-lite", "ByteDance/Seedance-1.0-pro",
+    ],
+  },
+];
+
+export const TTS_ENGINES = [
+  { label: "Standard", value: "standard" },
+  { label: "Neural", value: "neural" },
+  { label: "Generative", value: "generative" },
+];
+
+export const TTS_VOICES = [
+  { label: "Default", value: "" },
+  { label: "Male 1", value: "male-1" },
+  { label: "Female 1", value: "female-1" },
+  { label: "Child 1", value: "child-1" },
+  { label: "Robot", value: "robot" },
+  { label: "Whisper", value: "whisper" },
+  { label: "Echo", value: "echo" },
+  { label: "Fable", value: "fable" },
+  { label: "Onyx", value: "onyx" },
+  { label: "Shimmer", value: "shimmer" },
+];
 
 export const vertexGlobalModels: Record<string, ModelInfo> = Object.fromEntries(
 	Object.entries(vertexModels).filter(([_k, v]) => Object.hasOwn(v, "supportsGlobalEndpoint")),
@@ -3955,5 +4028,68 @@ export const nousResearchModels = {
 		outputPrice: 0.2,
 		description:
 			"This incarnation of Hermes 4 balances scale and size. It handles complex reasoning tasks, while staying fast and cost effective. A versatile choice for many use cases.",
+	},
+} as const satisfies Record<string, ModelInfo>
+
+// Puter
+// https://docs.puter.com/AI/chat/
+export type PuterModelId = keyof typeof puterModels
+export const puterDefaultModelId: PuterModelId = "claude-opus-4-1"
+export const puterModels = {
+	"claude-opus-4-1": {
+		maxTokens: 8192,
+		contextWindow: 200_000,
+		supportsImages: true,
+		supportsPromptCache: false,
+		inputPrice: 0,
+		outputPrice: 0,
+	},
+	"gpt-5.1": {
+		maxTokens: 100000,
+		contextWindow: 400000,
+		supportsImages: true,
+		supportsPromptCache: false,
+		inputPrice: 0,
+		outputPrice: 0,
+	},
+	"gpt-4o": {
+		maxTokens: 4096,
+		contextWindow: 128_000,
+		supportsImages: true,
+		supportsPromptCache: false,
+		inputPrice: 0,
+		outputPrice: 0,
+	},
+	"claude-3-5-sonnet": {
+		maxTokens: 8192,
+		contextWindow: 200_000,
+		supportsImages: true,
+		supportsPromptCache: false,
+		inputPrice: 0,
+		outputPrice: 0,
+	},
+	"google/gemini-2.5-pro": {
+		maxTokens: 64000,
+		contextWindow: 2_000_000,
+		supportsImages: true,
+		supportsPromptCache: false,
+		inputPrice: 0,
+		outputPrice: 0,
+	},
+	"mistralai/mistral-large": {
+		maxTokens: 32_000,
+		contextWindow: 128_000,
+		supportsImages: false,
+		supportsPromptCache: false,
+		inputPrice: 0,
+		outputPrice: 0,
+	},
+	"deepseek/deepseek-chat": {
+		maxTokens: 8192,
+		contextWindow: 128_000,
+		supportsImages: false,
+		supportsPromptCache: false,
+		inputPrice: 0,
+		outputPrice: 0,
 	},
 } as const satisfies Record<string, ModelInfo>

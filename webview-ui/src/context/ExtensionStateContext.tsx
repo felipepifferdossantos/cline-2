@@ -56,12 +56,14 @@ export interface ExtensionStateContextType extends ExtensionState {
 	showHistory: boolean
 	showAccount: boolean
 	showAnnouncement: boolean
+	showPlayground: boolean
 	showChatModelSelector: boolean
 	expandTaskHeader: boolean
 
 	// Setters
 	setDictationSettings: (value: DictationSettings) => void
 	setShowAnnouncement: (value: boolean) => void
+	setShowPlayground: (value: boolean) => void
 	setShowChatModelSelector: (value: boolean) => void
 	setShouldShowAnnouncement: (value: boolean) => void
 	setMcpServers: (value: McpServer[]) => void
@@ -98,12 +100,14 @@ export interface ExtensionStateContextType extends ExtensionState {
 	navigateToSettings: () => void
 	navigateToHistory: () => void
 	navigateToAccount: () => void
+	navigateToPlayground: () => void
 	navigateToChat: () => void
 
 	// Hide functions
 	hideSettings: () => void
 	hideHistory: () => void
 	hideAccount: () => void
+	hidePlayground: () => void
 	hideAnnouncement: () => void
 	hideChatModelSelector: () => void
 	closeMcpView: () => void
@@ -124,6 +128,7 @@ export const ExtensionStateContextProvider: React.FC<{
 	const [showHistory, setShowHistory] = useState(false)
 	const [showAccount, setShowAccount] = useState(false)
 	const [showAnnouncement, setShowAnnouncement] = useState(false)
+	const [showPlayground, setShowPlayground] = useState(false)
 	const [showChatModelSelector, setShowChatModelSelector] = useState(false)
 
 	// Helper for MCP view
@@ -136,6 +141,7 @@ export const ExtensionStateContextProvider: React.FC<{
 	const hideSettings = useCallback(() => setShowSettings(false), [setShowSettings])
 	const hideHistory = useCallback(() => setShowHistory(false), [setShowHistory])
 	const hideAccount = useCallback(() => setShowAccount(false), [setShowAccount])
+	const hidePlayground = useCallback(() => setShowPlayground(false), [setShowPlayground])
 	const hideAnnouncement = useCallback(() => setShowAnnouncement(false), [setShowAnnouncement])
 	const hideChatModelSelector = useCallback(() => setShowChatModelSelector(false), [setShowChatModelSelector])
 
@@ -145,41 +151,54 @@ export const ExtensionStateContextProvider: React.FC<{
 			setShowSettings(false)
 			setShowHistory(false)
 			setShowAccount(false)
+			setShowPlayground(false)
 			if (tab) {
 				setMcpTab(tab)
 			}
 			setShowMcp(true)
 		},
-		[setShowMcp, setMcpTab, setShowSettings, setShowHistory, setShowAccount],
+		[setShowMcp, setMcpTab, setShowSettings, setShowHistory, setShowAccount, setShowPlayground],
 	)
 
 	const navigateToSettings = useCallback(() => {
 		setShowHistory(false)
 		closeMcpView()
 		setShowAccount(false)
+		setShowPlayground(false)
 		setShowSettings(true)
-	}, [setShowSettings, setShowHistory, closeMcpView, setShowAccount])
+	}, [setShowSettings, setShowHistory, closeMcpView, setShowAccount, setShowPlayground])
 
 	const navigateToHistory = useCallback(() => {
 		setShowSettings(false)
 		closeMcpView()
 		setShowAccount(false)
+		setShowPlayground(false)
 		setShowHistory(true)
-	}, [setShowSettings, closeMcpView, setShowAccount, setShowHistory])
+	}, [setShowSettings, closeMcpView, setShowAccount, setShowHistory, setShowPlayground])
 
 	const navigateToAccount = useCallback(() => {
 		setShowSettings(false)
 		closeMcpView()
 		setShowHistory(false)
+		setShowPlayground(false)
 		setShowAccount(true)
-	}, [setShowSettings, closeMcpView, setShowHistory, setShowAccount])
+	}, [setShowSettings, closeMcpView, setShowHistory, setShowAccount, setShowPlayground])
+
+	const navigateToPlayground = useCallback(() => {
+		setShowSettings(false)
+		closeMcpView()
+		setShowHistory(false)
+		setShowAccount(false)
+		setShowPlayground(true)
+	}, [setShowSettings, closeMcpView, setShowHistory, setShowAccount, setShowPlayground])
 
 	const navigateToChat = useCallback(() => {
 		setShowSettings(false)
 		closeMcpView()
 		setShowHistory(false)
 		setShowAccount(false)
-	}, [setShowSettings, closeMcpView, setShowHistory, setShowAccount])
+		setShowPlayground(false)
+	}, [setShowSettings, closeMcpView, setShowHistory, setShowAccount, setShowPlayground])
 
 	const [state, setState] = useState<ExtensionState>({
 		version: "",
@@ -277,6 +296,7 @@ export const ExtensionStateContextProvider: React.FC<{
 	const chatButtonUnsubscribeRef = useRef<(() => void) | null>(null)
 	const accountButtonClickedSubscriptionRef = useRef<(() => void) | null>(null)
 	const settingsButtonClickedSubscriptionRef = useRef<(() => void) | null>(null)
+	const playgroundButtonClickedSubscriptionRef = useRef<(() => void) | null>(null)
 	const partialMessageUnsubscribeRef = useRef<(() => void) | null>(null)
 	const mcpMarketplaceUnsubscribeRef = useRef<(() => void) | null>(null)
 	const openRouterModelsUnsubscribeRef = useRef<(() => void) | null>(null)
@@ -444,6 +464,20 @@ export const ExtensionStateContextProvider: React.FC<{
 			},
 		})
 
+		// Set up playground button clicked subscription
+		playgroundButtonClickedSubscriptionRef.current = UiServiceClient.subscribeToPlaygroundButtonClicked(EmptyRequest.create({}), {
+			onResponse: () => {
+				// When playground button is clicked, navigate to playground
+				navigateToPlayground()
+			},
+			onError: (error) => {
+				console.error("Error in playground button clicked subscription:", error)
+			},
+			onComplete: () => {
+				console.log("Playground button clicked subscription completed")
+			},
+		})
+
 		// Subscribe to partial message events
 		partialMessageUnsubscribeRef.current = UiServiceClient.subscribeToPartialMessage(EmptyRequest.create({}), {
 			onResponse: (protoMessage) => {
@@ -596,6 +630,10 @@ export const ExtensionStateContextProvider: React.FC<{
 				settingsButtonClickedSubscriptionRef.current()
 				settingsButtonClickedSubscriptionRef.current = null
 			}
+			if (playgroundButtonClickedSubscriptionRef.current) {
+				playgroundButtonClickedSubscriptionRef.current()
+				playgroundButtonClickedSubscriptionRef.current = null
+			}
 			if (partialMessageUnsubscribeRef.current) {
 				partialMessageUnsubscribeRef.current()
 				partialMessageUnsubscribeRef.current = null
@@ -676,6 +714,7 @@ export const ExtensionStateContextProvider: React.FC<{
 		showHistory,
 		showAccount,
 		showAnnouncement,
+		showPlayground,
 		showChatModelSelector,
 		globalClineRulesToggles: state.globalClineRulesToggles || {},
 		localClineRulesToggles: state.localClineRulesToggles || {},
@@ -694,14 +733,17 @@ export const ExtensionStateContextProvider: React.FC<{
 		navigateToSettings,
 		navigateToHistory,
 		navigateToAccount,
+		navigateToPlayground,
 		navigateToChat,
 
 		// Hide functions
 		hideSettings,
 		hideHistory,
 		hideAccount,
+		hidePlayground,
 		hideAnnouncement,
 		setShowAnnouncement,
+		setShowPlayground,
 		hideChatModelSelector,
 		setShowWelcome,
 		setOnboardingModels,

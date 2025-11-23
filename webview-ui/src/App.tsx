@@ -5,6 +5,7 @@ import ChatView from "./components/chat/ChatView"
 import HistoryView from "./components/history/HistoryView"
 import McpView from "./components/mcp/configuration/McpConfigurationView"
 import OnboardingView from "./components/onboarding/OnboardingView"
+import PlaygroundView from "./components/playground/PlaygroundView"
 import SettingsView from "./components/settings/SettingsView"
 import WelcomeView from "./components/welcome/WelcomeView"
 import { useClineAuth } from "./context/ClineAuthContext"
@@ -22,6 +23,7 @@ const AppContent = () => {
 		showSettings,
 		showHistory,
 		showAccount,
+		showPlayground,
 		showAnnouncement,
 		onboardingModels,
 		setShowAnnouncement,
@@ -31,6 +33,7 @@ const AppContent = () => {
 		hideSettings,
 		hideHistory,
 		hideAccount,
+		hidePlayground,
 		hideAnnouncement,
 	} = useExtensionState()
 
@@ -72,10 +75,11 @@ const AppContent = () => {
 					organizations={organizations}
 				/>
 			)}
+			{showPlayground && <PlaygroundView onDone={hidePlayground} />}
 			{/* Do not conditionally load ChatView, it's expensive and there's state we don't want to lose (user input, disableInput, askResponse promise, etc.) */}
 			<ChatView
 				hideAnnouncement={hideAnnouncement}
-				isHidden={showSettings || showHistory || showMcp || showAccount}
+				isHidden={showSettings || showHistory || showMcp || showAccount || showPlayground}
 				showAnnouncement={showAnnouncement}
 				showHistoryView={navigateToHistory}
 			/>
